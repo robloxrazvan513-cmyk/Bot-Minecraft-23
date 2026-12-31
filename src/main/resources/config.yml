@@ -10,4 +10,4 @@ allowed-role-id: "PASTE_ALLOWED_ROLE_ID_HERE"
 
 # Comanda de restart executata de consola Minecraft.
 # Configureaza restart-script in spigot.yml pentru comportamentul dorit.
-restart-command: "restart"
+restart-command: "stop"
