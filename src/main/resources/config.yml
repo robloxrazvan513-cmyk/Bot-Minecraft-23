@@ -1,0 +1,13 @@
+# Creeaza un bot in Discord Developer Portal si activeaza botul.
+# Nu publica niciodata tokenul si nu il trimite altor persoane.
+discord-token: "PASTE_BOT_TOKEN_HERE"
+
+# ID-ul serverului Discord (Guild ID).
+guild-id: "PASTE_GUILD_ID_HERE"
+
+# ID-ul rolului Discord care poate folosi /start, /rest si /stop.
+allowed-role-id: "PASTE_ALLOWED_ROLE_ID_HERE"
+
+# Comanda de restart executata de consola Minecraft.
+# Configureaza restart-script in spigot.yml pentru comportamentul dorit.
+restart-command: "restart"
