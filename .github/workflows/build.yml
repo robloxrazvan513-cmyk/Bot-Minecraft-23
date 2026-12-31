@@ -18,5 +18,5 @@ jobs:
         run: mvn --batch-mode clean package
       - uses: actions/upload-artifact@v4
         with:
-          name: HunternetworkBot-1.0.0
-          path: target/HunternetworkBot-1.0.0.jar
+          name: HunternetworkBot-26.4.1
+          path: target/HunternetworkBot-26.4.1.jar
