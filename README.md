@@ -1,58 +1,41 @@
-# HunternetworkBot
+# HunternetworkBot 26.4.1
 
-Plugin Paper/Spigot pentru Minecraft 1.21.11, Java 21. JDA ruleaza in procesul serverului ca integrare Discord si nu creeaza un cont/player Minecraft.
+Plugin Paper/Spigot Minecraft 1.21.11, Java 21, JDA 6.2.1. Botul ruleaza in procesul serverului, doar pe Discord; nu creeaza player fals si nu apare in TAB.
 
 ## Comenzi Discord
-- `/start`: confirma ca serverul este pornit. Un plugin incarcat intr-un server oprit nu poate porni acel proces; foloseste Pterodactyl sau un serviciu extern.
-- `/rest`: executa valoarea din `restart-command` prin consola Bukkit.
-- `/stop`: apeleaza `Bukkit.shutdown()`.
+- `/start`: confirma ca serverul este pornit. Daca procesul este oprit, porneste-l din Pterodactyl sau prin SSH/systemd; un plugin nu poate porni propriul proces oprit.
+- `/rest`: executa comanda din `restart-command`. Cu scriptul de mai jos, valoarea recomandata este `stop`, iar supraveghetorul reporneste serverul.
+- `/stop`: creeaza markerul `plugins/HunternetworkBot/stop-requested` si inchide serverul. Scriptul de supraveghere detecteaza markerul si nu il reporneste.
 
-Doar membrii cu rolul din `allowed-role-id` pot folosi comenzile. Raspunsurile de eroare sunt efemere.
+Doar rolul din `allowed-role-id` poate folosi comenzile; erorile sunt efemere.
 
 ## Configurare
-1. Creeaza aplicatia si botul in Discord Developer Portal.
-2. Copiaza tokenul botului, Guild ID si Role ID in `plugins/HunternetworkBot/config.yml`.
-3. Nu publica tokenul. Daca a fost expus, regenereaza-l imediat.
-4. Invita botul pe Discord cu permisiunea `applications.commands` si `bot`; nu este necesar sa activezi Message Content Intent.
-5. Porneste/re porneste serverul. Comenzile slash sunt inregistrate pe guild la conectarea botului.
+Completeaza `plugins/HunternetworkBot/config.yml` cu token, Guild ID si Role ID. Nu publica tokenul. Invita botul cu `bot` si `applications.commands`. Nu este necesar Message Content Intent.
 
-## Compilare
+## Build
 Necesita JDK 21 si Maven 3.9+:
 ```bash
 mvn clean package
 ```
-JAR-ul rezultat: `target/HunternetworkBot-1.0.0.jar`.
+JAR: `target/HunternetworkBot-26.4.1.jar`. Copiaza-l in `plugins/`, porneste serverul, completeaza config.yml si reporneste.
 
-Copiaza JAR-ul in folderul `plugins/`, porneste serverul o data, editeaza `plugins/HunternetworkBot/config.yml`, apoi reporneste.
-
-## Restart corect
-`/rest` trimite comanda configurata. Pentru Spigot, seteaza in `spigot.yml`:
-```yaml
-settings:
-  restart-script: ./start.sh
-```
-Verifica structura existenta din spigot.yml si pastreaza celelalte setari. Comanda `restart` depinde de configurarea restart-script a serverului.
-
-## Pornire automata Linux (exemplu start.sh)
-Ruleaza din folderul serverului:
+## Linux: mentinere 24/7
+Salveaza ca `start.sh` in directorul serverului (ajusteaza numele JAR-ului Paper si memoria):
 ```bash
 #!/usr/bin/env bash
 cd /opt/minecraft/server || exit 1
 while true; do
   java -Xms2G -Xmx4G -jar paper.jar nogui
-  echo "Serverul s-a oprit. Repornire in 5 secunde..."
+  if [ -f plugins/HunternetworkBot/stop-requested ]; then
+    rm -f plugins/HunternetworkBot/stop-requested
+    echo "Oprire intentionata; nu repornesc."
+    exit 0
+  fi
+  echo "Serverul s-a inchis; repornesc in 5 secunde..."
   sleep 5
 done
 ```
-Apoi:
-```bash
-chmod +x start.sh
-./start.sh
-```
-Pentru productie, systemd este preferabil: configureaza un serviciu cu `ExecStart=/opt/minecraft/server/start.sh`, `Restart=always` si `RestartSec=5`. Nu rula simultan doua mecanisme de auto-restart.
+Apoi ruleaza `chmod +x start.sh` si porneste cu `./start.sh`. Daca serverul se blocheaza sau se inchide neasteptat, bucla il porneste din nou. Pentru oprire intentionata foloseste `/stop`. Pentru pornire cand este oprit, ruleaza scriptul din nou sau foloseste panoul Pterodactyl.
 
-## /register si /login
-Acest plugin nu inregistreaza si nu modifica comenzile de autentificare Minecraft. Pastreaza pluginul de login existent (de exemplu AuthMe/nLogin); comenzile sale `/register` si `/login` functioneaza separat.
-
-## Siguranta
-Tokenul Discord este o parola. Nu-l pune in README, commit-uri publice, screenshoturi sau mesaje. Daca ajunge public, regenereaza-l in Developer Portal.
+## Autentificare Minecraft
+Pluginul nu modifica `/register` si `/login`; lasa pluginul de autentificare existent (AuthMe/nLogin) sa le gestioneze.
