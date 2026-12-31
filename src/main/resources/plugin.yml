@@ -1,6 +1,6 @@
 name: HunternetworkBot
 version: 26.4.1
 main: ro.hunternetwork.HunternetworkBotPlugin
-api-version: '1.21'
+api-version: '26.3'
 author: HunterNetwork
-description: Discord slash-command control for a Paper/Spigot Minecraft server.
+description: Discord slash-command control for a Purpur/Paper 26.3 Minecraft server.
