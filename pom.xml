@@ -6,7 +6,7 @@
 
     <groupId>ro.hunternetwork</groupId>
     <artifactId>HunternetworkBot</artifactId>
-    <version>1.0.0</version>
+    <version>26.4.1</version>
     <name>HunternetworkBot</name>
     <description>Discord control plugin for Paper/Spigot 1.21.11</description>
 
@@ -38,7 +38,7 @@
     </dependencies>
 
     <build>
-        <finalName>HunternetworkBot-1.0.0</finalName>
+        <finalName>HunternetworkBot-26.4.1</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
