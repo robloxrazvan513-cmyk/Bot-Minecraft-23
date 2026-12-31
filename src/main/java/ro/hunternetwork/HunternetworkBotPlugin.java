@@ -40,7 +40,17 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
 
         try {
             jda = JDABuilder.createDefault(token)
-                    .addEventListeners(this)
+                    .addEventListeners(new ListenerAdapter() {
+                        @Override
+                        public void registerDiscordCommands(ReadyEvent event) {
+                            registerDiscordCommands(event);
+                        }
+
+                        @Override
+                        public void handleSlashCommand(SlashCommandInteractionEvent event) {
+                            handleSlashCommand(event);
+                        }
+                    })
                     .build();
             getLogger().info("HunternetworkBot se conecteaza la Discord...");
         } catch (LoginException | IllegalArgumentException exception) {
