@@ -13,8 +13,8 @@ import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import javax.security.auth.login.LoginException;
-import java.util.Objects;
 import java.io.IOException;
+import java.util.Objects;
 
 public final class HunternetworkBotPlugin extends JavaPlugin {
     private JDA jda;
@@ -42,12 +42,12 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
             jda = JDABuilder.createDefault(token)
                     .addEventListeners(new ListenerAdapter() {
                         @Override
-                        public void registerDiscordCommands(ReadyEvent event) {
+                        public void onReady(ReadyEvent event) {
                             registerDiscordCommands(event);
                         }
 
                         @Override
-                        public void handleSlashCommand(SlashCommandInteractionEvent event) {
+                        public void onSlashCommandInteraction(SlashCommandInteractionEvent event) {
                             handleSlashCommand(event);
                         }
                     })
@@ -67,8 +67,7 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
         }
     }
 
-    @Override
-    public void onReady(ReadyEvent event) {
+    private void registerDiscordCommands(ReadyEvent event) {
         var guild = event.getJDA().getGuildById(guildId);
         if (guild == null) {
             getLogger().severe("Botul nu gaseste guild-id-ul configurat. Verifica ID-ul si invita botul pe server.");
@@ -78,8 +77,8 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
         guild.updateCommands()
                 .addCommands(
                         Commands.slash("start", "Verifica starea serverului Minecraft"),
-                        Commands.slash("rest", "Repornește serverul Minecraft"),
-                        Commands.slash("stop", "Oprește serverul Minecraft")
+                        Commands.slash("rest", "Reporneste serverul Minecraft"),
+                        Commands.slash("stop", "Opreste serverul Minecraft")
                 )
                 .queue(
                         ignored -> getLogger().info("Comenzile /start, /rest si /stop au fost inregistrate."),
@@ -87,9 +86,8 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
                 );
     }
 
-    @Override
-    public void onSlashCommandInteraction(SlashCommandInteractionEvent event) {
-        if (!Objects.equals(event.getGuildId(), guildId)) {
+    private void handleSlashCommand(SlashCommandInteractionEvent event) {
+        if (event.getGuild() == null || !Objects.equals(event.getGuild().getId(), guildId)) {
             event.reply("Aceasta comanda este disponibila doar pe serverul Discord configurat.")
                     .setEphemeral(true).queue();
             return;
@@ -109,7 +107,7 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
         switch (event.getName()) {
             case "start" -> event.reply(
                     "Serverul Minecraft este deja pornit (botul ruleaza in pluginul instalat pe server). "
-                            + "Daca serverul este oprit, pornirea trebuie facuta din Pterodactyl sau printr-un script extern."
+                            + "Daca serverul este oprit, pornirea trebuie facuta din panoul hostului sau printr-un script extern."
             ).setEphemeral(true).queue();
 
             case "rest" -> {
