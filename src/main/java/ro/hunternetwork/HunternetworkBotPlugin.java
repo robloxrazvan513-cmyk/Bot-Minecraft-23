@@ -14,6 +14,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import javax.security.auth.login.LoginException;
 import java.util.Objects;
+import java.io.IOException;
 
 public final class HunternetworkBotPlugin extends JavaPlugin {
     private JDA jda;
@@ -28,7 +29,7 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
         String token = getConfig().getString("discord-token", "").trim();
         guildId = getConfig().getString("guild-id", "").trim();
         allowedRoleId = getConfig().getString("allowed-role-id", "").trim();
-        restartCommand = getConfig().getString("restart-command", "restart").trim();
+        restartCommand = getConfig().getString("restart-command", "stop").trim();
 
         if (token.isEmpty() || token.equalsIgnoreCase("PASTE_BOT_TOKEN_HERE")
                 || guildId.isEmpty() || allowedRoleId.isEmpty()) {
@@ -117,9 +118,20 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
             }
 
             case "stop" -> {
-                event.reply("Serverul Minecraft va fi oprit.")
+                event.reply("Serverul Minecraft va fi oprit. Pornirea automata este dezactivata pentru aceasta oprire.")
                         .setEphemeral(true).queue();
-                Bukkit.getScheduler().runTaskLater(this, Bukkit::shutdown, 20L);
+                Bukkit.getScheduler().runTask(this, () -> {
+                    try {
+                        java.nio.file.Path marker = getDataFolder().toPath().resolve("stop-requested");
+                        java.nio.file.Files.createDirectories(marker.getParent());
+                        java.nio.file.Files.createFile(marker);
+                    } catch (java.nio.file.FileAlreadyExistsException ignored) {
+                        // Markerul exista deja.
+                    } catch (IOException exception) {
+                        getLogger().severe("Nu pot crea markerul de oprire: " + exception.getMessage());
+                    }
+                    Bukkit.shutdown();
+                });
             }
 
             default -> event.reply("Comanda nu este recunoscuta.")
