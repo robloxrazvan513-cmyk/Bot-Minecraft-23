@@ -11,3 +11,16 @@ allowed-role-id: "PASTE_ALLOWED_ROLE_ID_HERE"
 # Comanda de restart executata de consola Minecraft.
 # Configureaza restart-script in spigot.yml pentru comportamentul dorit.
 restart-command: "stop"
+
+# NPC HunterBot: model tip armor-stand, animat automat si ascuns din TAB.
+npc:
+  enabled: true
+  name: "§b§lHunterBot"
+  # Gol = prima lume incarcata. Foloseste spawn-ul lumii + 2 blocuri pe X si Z.
+  world: ""
+  use-world-spawn: true
+  # Folosite doar daca use-world-spawn este false.
+  x: 0.5
+  y: 80.0
+  z: 0.5
+  yaw: 0.0
