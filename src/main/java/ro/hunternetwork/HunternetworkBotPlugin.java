@@ -12,7 +12,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import javax.security.auth.login.LoginException;
 import java.io.IOException;
 import java.util.Objects;
 
@@ -53,7 +52,7 @@ public final class HunternetworkBotPlugin extends JavaPlugin {
                     })
                     .build();
             getLogger().info("HunternetworkBot se conecteaza la Discord...");
-        } catch (LoginException | IllegalArgumentException exception) {
+        } catch (IllegalArgumentException exception) {
             getLogger().severe("Nu s-a putut porni conexiunea JDA: " + exception.getMessage());
             getServer().getPluginManager().disablePlugin(this);
         }
